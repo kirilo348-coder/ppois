@@ -1,0 +1,15 @@
+#pragma once
+
+#include "classes/OceanariumException/OceanariumException.hpp"
+#include "classes/TankNotFoundException/TankNotFoundException.hpp"
+#include "classes/AnimalNotFoundException/AnimalNotFoundException.hpp"
+#include "classes/AnimalAlreadyInTankException/AnimalAlreadyInTankException.hpp"
+#include "classes/InvalidAnimalDataException/InvalidAnimalDataException.hpp"
+#include "classes/TankOvercapacityException/TankOvercapacityException.hpp"
+#include "classes/WaterParametersException/WaterParametersException.hpp"
+#include "classes/FeedingScheduleException/FeedingScheduleException.hpp"
+#include "classes/MedicalRecordException/MedicalRecordException.hpp"
+#include "classes/EmployeeNotFoundException/EmployeeNotFoundException.hpp"
+#include "classes/InsufficientBudgetException/InsufficientBudgetException.hpp"
+#include "classes/SupplyNotFoundException/SupplyNotFoundException.hpp"
+#include "classes/ScheduleConflictException/ScheduleConflictException.hpp"
