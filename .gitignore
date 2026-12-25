@@ -8,3 +8,7 @@ coverage.xml
 
 lab3/build/
 lab3/coverage-report/
+
+lab4/build/
+lab4/build_coverage/
+lab4/coverage-report/

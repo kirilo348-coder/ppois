@@ -1,0 +1,67 @@
+name: Лабораторная работа №4 — сборка и тестирование
+run-name: Проверка лабораторной работы №4
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "lab4-v*"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Сборка, тесты и анализ
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Установка инструментов
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ cppcheck gcovr
+      - name: Настройка сборки
+        run: cmake -S lab4 -B lab4/build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+      - name: Сборка
+        run: cmake --build lab4/build --parallel
+      - name: Модульные тесты
+        run: ctest --test-dir lab4/build --output-on-failure
+      - name: Проверка покрытия
+        run: gcovr --root . --filter 'lab4/include/' --fail-under-line 90.1
+      - name: Статический анализ
+        run: cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --language=c++ --std=c++17 lab4/src lab4/include lab4/tests
+
+  package-linux:
+    name: Сборка Linux
+    if: startsWith(github.ref, 'refs/tags/lab4-v')
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Настройка и сборка
+        run: |
+          cmake -S lab4 -B lab4/build-release -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build lab4/build-release --parallel
+          cmake --install lab4/build-release --prefix package
+          tar -czf lab4-linux-x64.tar.gz -C package .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab4-linux-x64
+          path: lab4-linux-x64.tar.gz
+
+  release:
+    name: Публикация релиза
+    if: startsWith(github.ref, 'refs/tags/lab4-v')
+    needs: package-linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lab4-linux-x64
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: lab4-linux-x64.tar.gz
