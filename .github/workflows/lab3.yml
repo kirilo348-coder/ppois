@@ -1,0 +1,17 @@
+name: Лабораторная работа №3 — сборка и тестирование
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Настройка сборки
+        run: cmake -S lab3 -B lab3/build -DCMAKE_BUILD_TYPE=Debug
+      - name: Сборка
+        run: cmake --build lab3/build --parallel
+      - name: Тестирование
+        run: ctest --test-dir lab3/build --output-on-failure

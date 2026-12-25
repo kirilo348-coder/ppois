@@ -5,3 +5,6 @@ lab1/docs/html/
 *.gcno
 *.gcov
 coverage.xml
+
+lab3/build/
+lab3/coverage-report/
