@@ -134,6 +134,48 @@ int main() {
     check(studio.removeProjectDialogue(1, "Welcome"));
     check(!studio.removeProjectDialogue(1, "Welcome"));
 
+    check(studio.releasedProjectCount() == 1);
+    check(studio.createProject(
+        "Tooling project",
+        GameProject::Genre::Strategy
+    ));
+    check(studio.assignTeam(2, 20, "Tooling team", 100000, roles));
+    const auto pendingOverview = studio.getProjectOverviews().back();
+    check(pendingOverview.id == 2);
+    check(pendingOverview.hasTeam);
+    check(!pendingOverview.hasDevelopment);
+    check(!pendingOverview.hasBuild);
+    check(!pendingOverview.isReleased);
+    check(studio.runDevelopmentPipeline(2));
+
+    check(!studio.addDeveloperTask(999, "Missing project"));
+    check(!studio.addDeveloperTask(2, ""));
+    check(!studio.completeDeveloperTasks(2));
+    check(studio.addDeveloperTask(2, "Implement controls"));
+    check(studio.completeDeveloperTasks(2));
+    check(studio.startAndCloseSprint(2));
+    check(!studio.addDesignConcept(2, ""));
+    check(studio.addDesignConcept(2, "HUD"));
+    check(studio.approveDesignLayout(2));
+    check(studio.addAnimation(2, "Run"));
+    check(studio.configureEngine(2));
+    check(studio.configureRenderer(2));
+    check(studio.configurePhysics(2, 1));
+    check(studio.configureAudio(2, "Gameplay", 75));
+    check(studio.configureInput(2, "WASD"));
+    check(studio.configureSaveSlot(2, "Slot 2"));
+    check(studio.configureLocalization(2, "EN=English"));
+    check(studio.configureNetwork(2, 2));
+    check(studio.addTestRequirement(2, "Controls respond"));
+    check(studio.runTestCase(2, "Start game"));
+    check(studio.inspectBuild(2, "Build 2"));
+    check(studio.runPlaytest(2, "Tester"));
+    check(studio.measurePerformance(2, 60));
+    check(studio.enablePlatform(2, "Windows"));
+    check(studio.publishStorePage(2, "Game"));
+    check(studio.getProjectAssets(999).empty());
+    check(studio.getProjectDialogues(999).empty());
+
     GameProject classGameProject(1, "GameProject");
     check(classGameProject.validate());
     check(classGameProject.setGenre(GameProject::Genre::Platformer));
