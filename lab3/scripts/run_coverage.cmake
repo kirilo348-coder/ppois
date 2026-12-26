@@ -9,20 +9,13 @@ execute_process(
         --exclude tests
         --exclude-noncode
         --fail-under-line 90
-        --print-summary
+        --txt
         --html-details ${REPORT_DIRECTORY}/coverage.html
     OUTPUT_VARIABLE coverage_output
     RESULT_VARIABLE coverage_result
 )
 
-string(REPLACE "\r\n" "\n" coverage_output "${coverage_output}")
-string(REPLACE "\n" ";" coverage_lines "${coverage_output}")
-
-foreach(line IN LISTS coverage_lines)
-    if(line MATCHES "^lines:|^functions:")
-        message(STATUS "${line}")
-    endif()
-endforeach()
+message("${coverage_output}")
 
 if(NOT coverage_result EQUAL 0)
     message(FATAL_ERROR "Проверка покрытия не пройдена")
