@@ -137,7 +137,8 @@ public:
 
         template <bool Const = IsConst, typename std::enable_if<Const, int>::type = 0>
         BasicEdgeIterator(const BasicEdgeIterator<false>& other)
-            : graph_(other.graph_), position_(other.position_), neighbor_(other.neighbor_) {}
+            : graph_(other.graph_), position_(other.position_), neighbor_(other.neighbor_),
+              at_end_(other.at_end_) {}
 
         reference operator*() const {
             ensure_dereferenceable();
@@ -145,6 +146,8 @@ public:
         }
 
         pointer operator->() const { return &operator*(); }
+
+        bool is_end() const noexcept { return at_end_; }
 
         BasicEdgeIterator& operator++() {
             ensure_dereferenceable();
@@ -166,7 +169,7 @@ public:
             if (graph_ == nullptr) {
                 throw std::out_of_range("Нельзя переместить пустой итератор");
             }
-            if (position_ == graph_->adjacency_.end() ||
+            if (at_end_ ||
                 neighbor_ == position_->second.begin()) {
                 move_to_previous_edge();
             } else {
@@ -191,8 +194,10 @@ public:
             if (left.position_ != right.position_) {
                 return false;
             }
-            return left.position_ == left.graph_->adjacency_.end() ||
-                   left.neighbor_ == right.neighbor_;
+            if (left.at_end_ || right.at_end_) {
+                return left.at_end_ == right.at_end_;
+            }
+            return left.neighbor_ == right.neighbor_;
         }
 
         friend bool operator!=(const BasicEdgeIterator& left, const BasicEdgeIterator& right) {
@@ -201,7 +206,7 @@ public:
 
     private:
         void ensure_dereferenceable() const {
-            if (graph_ == nullptr || position_ == graph_->adjacency_.end()) {
+            if (graph_ == nullptr || at_end_) {
                 throw std::out_of_range("Итератор не указывает на ребро");
             }
         }
@@ -210,11 +215,15 @@ public:
             if (graph_ == nullptr) {
                 return;
             }
+            at_end_ = position_ == graph_->adjacency_.end();
             while (position_ != graph_->adjacency_.end() && position_->second.empty()) {
                 ++position_;
             }
             if (position_ != graph_->adjacency_.end()) {
                 neighbor_ = position_->second.begin();
+                at_end_ = false;
+            } else {
+                at_end_ = true;
             }
         }
 
@@ -227,6 +236,7 @@ public:
                     position_ = previous_vertex;
                     neighbor_ = position_->second.end();
                     --neighbor_;
+                    at_end_ = false;
                     return;
                 }
             }
@@ -236,6 +246,7 @@ public:
         graph_pointer<IsConst> graph_ = nullptr;
         map_iterator<IsConst> position_{};
         neighbor_iterator<IsConst> neighbor_{};
+        bool at_end_ = true;
     };
 
     template <bool IsConst>
@@ -261,7 +272,7 @@ public:
         pointer operator->() const { return &operator*(); }
 
         BasicIncidentEdgeIterator& operator++() {
-            if (position_ == edge_end()) {
+            if (position_.is_end()) {
                 throw std::out_of_range("Нельзя переместить итератор после последнего ребра");
             }
             ++position_;
@@ -322,7 +333,7 @@ public:
         }
 
         bool is_incident() const {
-            if (position_ == edge_end()) {
+            if (position_.is_end()) {
                 return false;
             }
             const edge_type edge = *position_;
@@ -330,7 +341,7 @@ public:
         }
 
         void advance_to_incident_edge() {
-            while (position_ != edge_end() && !is_incident()) {
+            while (!position_.is_end() && !is_incident()) {
                 ++position_;
             }
         }
@@ -400,8 +411,7 @@ public:
             if (left.graph_ != right.graph_ || left.vertex_ != right.vertex_) {
                 return false;
             }
-            return left.graph_ == nullptr || left.vertex_ == left.graph_->adjacency_.end() ||
-                   left.neighbor_ == right.neighbor_;
+            return left.graph_ == nullptr || left.neighbor_ == right.neighbor_;
         }
 
         friend bool operator!=(const BasicNeighborIterator& left,
@@ -543,8 +553,18 @@ public:
         const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
         const_reverse_iterator crbegin() const { return const_reverse_iterator(cend()); }
         const_reverse_iterator crend() const { return const_reverse_iterator(cbegin()); }
-        std::size_t size() const { return static_cast<std::size_t>(std::distance(cbegin(), cend())); }
-        bool empty() const { return cbegin() == cend(); }
+        std::size_t size() const {
+            std::size_t result = 0;
+            for (const auto& entry : graph_->adjacency_) {
+                for (const auto& adjacent : entry.second) {
+                    if (entry.first == vertex_ || adjacent.first == vertex_) {
+                        ++result;
+                    }
+                }
+            }
+            return result;
+        }
+        bool empty() const { return size() == 0; }
 
     private:
         graph_pointer<IsConst> graph_;
