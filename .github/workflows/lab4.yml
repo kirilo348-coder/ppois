@@ -51,17 +51,43 @@ jobs:
           name: lab4-linux-x64
           path: lab4-linux-x64.tar.gz
 
+  package-windows:
+    name: Сборка Windows
+    if: startsWith(github.ref, 'refs/tags/lab4-v')
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Настройка и сборка
+        run: |
+          cmake -S lab4 -B lab4/build-release -A x64 -DBUILD_TESTING=OFF
+          cmake --build lab4/build-release --config Release --parallel
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item lab4/build-release/Release/lab4_cli.exe package/lab4_cli.exe
+          Copy-Item lab4/README.md package/README.txt
+          Compress-Archive -Path package/* -DestinationPath lab4-windows-x64.zip -Force
+      - name: Подготовить исполняемый файл
+        shell: pwsh
+        run: Copy-Item lab4/build-release/Release/lab4_cli.exe lab4_cli.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab4-windows-x64
+          path: |
+            lab4-windows-x64.zip
+            lab4_cli.exe
+
   release:
     name: Публикация релиза
     if: startsWith(github.ref, 'refs/tags/lab4-v')
-    needs: package-linux
+    needs: [package-linux, package-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: lab4-linux-x64
+          path: release-files
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: lab4-linux-x64.tar.gz
+          files: release-files/*
