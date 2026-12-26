@@ -49,6 +49,75 @@
 классов. `DevelopmentWorkflow` запускает предметные классы в едином цикле
 производства.
 
+## Таблица ассоциаций объектов
+
+`Studio` связывает данные с проектом по его ID. `DevelopmentWorkflow`
+получает ссылки на проект и команду, а остальные предметные объекты хранит
+по одному в `tuple`. Указание одного этапа рядом с классом означает, что
+workflow использует объект на этом этапе; оно не означает прямую связь с
+другими классами из той же группы.
+
+| Класс | Связан с | Реализация связи |
+|---|---|---|
+| `GameProject` | `Studio`, `DevelopmentWorkflow` | Студия хранит проект; workflow хранит ссылку на него |
+| `DevelopmentTeam` | `Studio`, `DevelopmentWorkflow` | Студия хранит команду проекта; workflow хранит ссылку на неё |
+| `Team` | `Studio`, `DevelopmentWorkflow` | Студия хранит команду проекта; workflow хранит ссылку на неё |
+| `Developer` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `Designer` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Artist` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Animator` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `SoundDesigner` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Writer` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению; хранит реплики |
+| `Producer` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `ScrumMaster` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `Sprint` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `UserStory` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `Task` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `Bug` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `Milestone` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `Repository` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению |
+| `SourceControl` | `DevelopmentWorkflow` | Объект этапа производства хранится по значению; workflow вызывает фиксацию и маркировку релиза |
+| `Engine` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `Renderer` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `PhysicsSystem` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `AudioSystem` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `InputSystem` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `SaveSystem` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `Localization` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `NetworkSystem` | `DevelopmentWorkflow` | Объект этапа игровых систем хранится по значению |
+| `Character` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Enemy` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Weapon` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Inventory` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Quest` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Dialogue` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `GameScene` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Level` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Asset` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Texture` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Model` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Animation` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `ParticleEffect` | `DevelopmentWorkflow` | Объект этапа контента хранится по значению |
+| `Build` | `DevelopmentWorkflow`, `Studio` | В workflow и в студии есть отдельные объекты этого класса |
+| `Version` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `TestPlan` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `TestCase` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `QAEngineer` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `Playtest` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `PerformanceTest` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `Platform` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `StorePage` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `MarketingCampaign` | `DevelopmentWorkflow` | Объект этапа качества и релиза хранится по значению |
+| `Release` | `DevelopmentWorkflow`, `Studio` | В workflow и в студии есть отдельные объекты этого класса |
+
+Для каждого проекта студия хранит не более одной команды, одной
+`DevelopmentTeam`, одного workflow, одной сборки и одного релиза. Workflow
+имеет по одной ссылке на проект и обе команды, а также по одному объекту
+каждого предметного класса, перечисленного в его `tuple`. `Build` и `Release`
+в таблице отмечены отдельно: объекты внутри workflow и объекты, созданные
+студией для проекта, — разные экземпляры. Прямые связи между предметными
+классами, если они явно не указаны в коде, не подразумеваются.
+
 ## Исключения
 
 Базовое исключение: `GameDomainException`.
