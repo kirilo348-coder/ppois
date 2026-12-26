@@ -12,6 +12,6 @@ jobs:
       - name: Настройка сборки
         run: cmake -S lab3 -B lab3/build -DCMAKE_BUILD_TYPE=Debug
       - name: Сборка
-        run: cmake --build lab3/build --parallel
+        run: cmake --build lab3/build --config Debug --parallel
       - name: Тестирование
-        run: ctest --test-dir lab3/build --output-on-failure
+        run: ctest --test-dir lab3/build -C Debug --output-on-failure
